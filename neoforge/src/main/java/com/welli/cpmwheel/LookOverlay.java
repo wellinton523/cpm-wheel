@@ -17,12 +17,15 @@ public final class LookOverlay {
             WheelConfig c = Live2d.config();
             if (c == null || !c.l2dOn || !c.l2dLookOn || !c.l2dLookDebug) return;
             int w = g.guiWidth(), h = g.guiHeight();
+            HudMotion.begin(g, w / 2f, h / 2f, w, h);
+            try {
             draw(g, c, w, h, 0xA02EE6FF);
             String t = LookTargets.targetName.isEmpty() ? Component.translatable("cpmwheel.look.dbg.none").getString()
                     : Component.translatable("cpmwheel.look.dbg.target", Component.translatable("cpmwheel.eyeov.kind." + LookTargets.targetName)).getString();
             g.drawString(mc.font, t, w / 2 + 6, h / 2 + 6, 0xFFE0F8FF);
             String sk = skipText();
             if (!sk.isEmpty()) g.drawString(mc.font, sk, w / 2 + 6, h / 2 + 17, 0xFF9FB8C4);
+            } finally { HudMotion.end(g); }
         } catch (Throwable t) { if (!warned) { warned = true; CpmWheel.LOG.warn("[CPM Wheel] look-at overlay failed", t); } }
     }
     private static boolean warned;

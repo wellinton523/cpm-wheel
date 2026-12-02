@@ -181,6 +181,7 @@ public final class Hud {
             present = CpmBridge.cpmPresent();
             if (cfg.hudEnabled && present) poll(cfg, mc.font);
         }
+        if (editing && mc.screen instanceof HudEditScreen hs) hs.pinCursor(); // keep a dragged panel under the cursor while it lags
         BOUNDS.clear();
         renderList(g, mc);
         TriggerToasts.render(g, cfg, editing);
@@ -201,6 +202,8 @@ public final class Hud {
         int[] xy = place(hp, Math.round(w * sc), Math.round(h * sc), g.guiWidth(), g.guiHeight());
         BOUNDS.put("list", new int[]{xy[0], xy[1], Math.round(w * sc), Math.round(h * sc)});
         int bgA = Math.max(0, Math.min(255, cfg.hudOpacity * 255 / 100));
+        HudMotion.begin(g, xy[0] + w * sc / 2f, xy[1] + h * sc / 2f, g.guiWidth(), g.guiHeight());
+        try {
         g.pose().pushPose();
         g.pose().translate(xy[0], xy[1], 0);
         g.pose().scale(sc, sc, 1);
@@ -225,6 +228,7 @@ public final class Hud {
             ly += ROW;
         }
         g.pose().popPose();
+        } finally { HudMotion.end(g); }
     }
 
     /** small padlock drawn with fills, centered on (x, y) */

@@ -102,6 +102,9 @@ public final class TriggerToasts {
         boolean fromRight = Hud.ax(hp.anchor) >= 0.5f;
         boolean upward = Hud.ay(hp.anchor) >= 1f; // anchored at the bottom: newest at the bottom, list grows up
         int bg = Math.max(0, Math.min(255, cfg.toastOpacity * 255 / 100));
+        int bw = Math.round(W * sc), bh = Math.max(Math.round(H * sc), Math.round(total * sc));
+        HudMotion.begin(g, xy[0] + bw / 2f, xy[1] + bh / 2f, sw, sh);
+        try {
         g.pose().pushPose();
         g.pose().translate(xy[0], xy[1], 0);
         g.pose().scale(sc, sc, 1);
@@ -158,5 +161,6 @@ public final class TriggerToasts {
             y += h + GAP;
         }
         g.pose().popPose();
+        } finally { HudMotion.end(g); }
     }
 }

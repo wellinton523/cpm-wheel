@@ -22,7 +22,10 @@ public final class EyeOverlay {
             if (mc.player == null || mc.options.hideGui || mc.screen != null) return;
             WheelConfig c = Live2d.config();
             if (c == null || !c.l2dEyeOv) return;
-            draw(g, c, g.guiWidth(), g.guiHeight(), false);
+            int w = g.guiWidth(), h = g.guiHeight();
+            HudMotion.begin(g, w / 2f, h / 2f, w, h);
+            try { draw(g, c, w, h, false); }
+            finally { HudMotion.end(g); }
         } catch (Throwable t) { if (!warned) { warned = true; CpmWheel.LOG.warn("[CPM Wheel] eye-aim overlay failed", t); } }
     }
 

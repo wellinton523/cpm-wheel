@@ -50,7 +50,7 @@ public class CpmWheel {
         // 1.7.0 Física Live2D: before CPM's own tick sends the gesture data
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre e) -> Live2d.tickStart(Minecraft.getInstance()));
         HandAnim.detectConflicts(id -> ModList.get().isLoaded(id));
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) -> HandAnim.frameStart());
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderFrameEvent.Pre e) -> { HandAnim.frameStart(); HudMotion.beginFrame(Minecraft.getInstance(), e.getPartialTick().getGameTimeDeltaPartialTick(true)); });
         // 1.9.2 "Movimento no mundo": read the real pose of the local player right after it is drawn in the world pass
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderLevelStageEvent e) -> {
             if (e.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_SOLID_BLOCKS) PartTrack.inWorld = true;

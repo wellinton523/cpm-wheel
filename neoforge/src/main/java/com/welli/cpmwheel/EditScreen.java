@@ -292,7 +292,9 @@ public class EditScreen extends Screen {
 
     private int slotAt(double mx, double my) {
         int n = slots().size();
-        double dx = mx - cx(), dy = my - cy(), d2 = dx * dx + dy * dy, R = R();
+        float[] um = new float[2];
+        HudMotion.local(mx, my, cx(), cy(), width, height, um); // the slot you see, after the lean and the lag
+        double dx = um[0] - cx(), dy = um[1] - cy(), d2 = dx * dx + dy * dy, R = R();
         if (d2 < (R * 0.35) * (R * 0.35) || d2 > (R + 8) * (R + 8)) return -1;
         double seg = Math.PI * 2 / n, ang = Math.atan2(dx, -dy);
         if (ang < 0) ang += Math.PI * 2;
@@ -320,6 +322,8 @@ public class EditScreen extends Screen {
         List<WheelConfig.Slot> slots = slots();
         int n = slots.size(), hv = slotAt(mx, my);
         double seg = Math.PI * 2 / n;
+        HudMotion.begin(g, cx, cy, width, height);
+        try {
         for (int i = 0; i < n; i++) {
             WheelConfig.Slot s = slots.get(i);
             double a0 = i * seg - seg / 2 + 0.02, a1 = i * seg + seg / 2 - 0.02;
@@ -335,12 +339,13 @@ public class EditScreen extends Screen {
         }
         Draw.sector(g, cx, cy, 0, r0 - 3, 0, Math.PI * 2, 0xD0060C14);
         g.drawCenteredString(font, path.isEmpty() ? cur().name : path.get(path.size() - 1).display(), (int) cx, (int) cy - 8, 0x2EE6FF);
+        g.drawCenteredString(font, (page + 1) + "/" + cfg.pages.size(), (int) cx, (int) cy + 4, 0x7FA8B8);
+        } finally { HudMotion.end(g); }
         if (!path.isEmpty()) {
             StringBuilder sb = new StringBuilder(cur().name);
             for (WheelConfig.Slot f : path) sb.append(" \u203A ").append(f.display());
             g.drawString(font, sb.toString(), LIST_W + 90, 27, 0x2EE6FF);
         }
-        g.drawCenteredString(font, (page + 1) + "/" + cfg.pages.size(), (int) cx, (int) cy + 4, 0x7FA8B8);
         g.drawString(font, Component.translatable("cpmwheel.edit.help"), LIST_W + 16, height - 14, 0x7FA8B8);
 
         int px = width - 170;
@@ -421,7 +426,9 @@ public class EditScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mx, double my, double sx, double d) {
         if (mx < 8 + LIST_W) { scroll -= (int) Math.signum(d) * 3; return true; }
-        if (slotAt(mx, my) >= 0 || Math.hypot(mx - cx(), my - cy()) < R()) { setPage(page + (d > 0 ? -1 : 1)); return true; }
+        float[] um = new float[2];
+        HudMotion.local(mx, my, cx(), cy(), width, height, um);
+        if (slotAt(mx, my) >= 0 || Math.hypot(um[0] - cx(), um[1] - cy()) < R()) { setPage(page + (d > 0 ? -1 : 1)); return true; }
         return super.mouseScrolled(mx, my, sx, d);
     }
 

@@ -127,6 +127,11 @@ public class SettingsScreen extends Screen {
         bool("cpmwheel.hud.onlynondefault", "cpmwheel.set.tip.hudnondefault", () -> cfg.hudOnlyNonDefault, v -> cfg.hudOnlyNonDefault = v, DEF.hudOnlyNonDefault);
         bool("cpmwheel.hud.grouped", "cpmwheel.set.tip.hudgrouped", () -> cfg.hudGrouped, v -> cfg.hudGrouped = v, DEF.hudGrouped);
         bool("cpmwheel.hud.showempty", "cpmwheel.set.tip.hudempty", () -> cfg.hudShowEmptyGroups, v -> cfg.hudShowEmptyGroups = v, DEF.hudShowEmptyGroups);
+        sec("hud", "motion");
+        bool("cpmwheel.hud.angle", "cpmwheel.hud.angle.tip", () -> cfg.hudAngle, v -> cfg.hudAngle = v, DEF.hudAngle);
+        slider("cpmwheel.hud.angleamt", "cpmwheel.hud.angleamt.tip", 0, 100, 5, () -> cfg.hudAngleAmt, v -> cfg.hudAngleAmt = v, DEF.hudAngleAmt);
+        bool("cpmwheel.hud.inertia", "cpmwheel.hud.inertia.tip", () -> cfg.hudInertia, v -> cfg.hudInertia = v, DEF.hudInertia);
+        slider("cpmwheel.hud.inertiaamt", "cpmwheel.hud.inertiaamt.tip", 0, 100, 5, () -> cfg.hudInertiaAmt, v -> cfg.hudInertiaAmt = v, DEF.hudInertiaAmt);
 
         // ---- Primeira pessoa ----
         sec("fp", "arm");
