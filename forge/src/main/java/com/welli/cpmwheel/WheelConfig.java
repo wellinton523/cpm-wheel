@@ -293,7 +293,7 @@ public class WheelConfig {
     public String centerMode = "player";
     /** center size in percent (50-200) */
     public int centerSize = 100;
-    public int configVersion = 29;
+    public int configVersion = 30;
     /** 1.6.0 global switches: extra trigger conditions, timed transitions, custom sounds (per-button / per-rule sounds) */
     public boolean trigCondsOn = true, trigTransOn = true, customSounds = true;
     /** 1.7.0 "Física Live2D": chains of CPM value layers driven by spring physics */
@@ -413,6 +413,10 @@ public class WheelConfig {
     public int haIntensity = 100, haIdle = 100, haBob = 100, haInertia = 100, haPose = 100, haSwing = 100;
     public boolean frameSegments = true;
     public boolean hudEnabled = true;
+    /** 1.9.3 on-screen panels: perspective lean from where they sit, and a lag when you look / walk / jump / stop.
+     *  Both off, so the wheel and the HUD look the same until they are turned on. Amounts are the gentle preset. */
+    public boolean hudAngle = false, hudInertia = false;
+    public int hudAngleAmt = 35, hudInertiaAmt = 35;
     public String hudCorner = "top_left";
     public int hudScale = 100;
     public int hudOpacity = 60;
@@ -579,6 +583,8 @@ public class WheelConfig {
             if (c.configVersion < 29) { c.configVersion = 29; // 1.9.2: world motion of the anchors, on at 100 % (each chain 100 %, part auto)
                 c.l2dWorldOn = true; c.l2dWorldPct = 100;
                 if (c.l2dChains != null) for (Live2dMath.Chain ch : c.l2dChains) if (ch != null) { ch.worldPct = 100; ch.worldPart = "auto"; } }
+            if (c.configVersion < 30) { c.configVersion = 30; // 1.9.3: screen angle + movement lag, off until turned on (35% is the light preset)
+                c.hudAngle = false; c.hudInertia = false; c.hudAngleAmt = 35; c.hudInertiaAmt = 35; }
             c.fixup();
             if (c.centerMode == null || c.centerMode.isBlank()) c.centerMode = "player";
             if (c.hudCorner == null || c.hudCorner.isBlank()) c.hudCorner = "top_left";
@@ -647,6 +653,8 @@ public class WheelConfig {
         if (haItem == null) haItem = new java.util.HashMap<>();
         haItem.entrySet().removeIf(e -> e.getKey() == null || !(e.getKey().endsWith("|main") || e.getKey().endsWith("|off")) || e.getValue() == null || e.getValue().length != 7);
         if (hudPos == null) hudPos = new java.util.HashMap<>();
+        hudAngleAmt = clamp(hudAngleAmt, 0, 100);
+        hudInertiaAmt = clamp(hudInertiaAmt, 0, 100);
         // 1.8.0
         l2dWorldPct = clamp(l2dWorldPct, 0, 300);
         l2dWindPct = clamp(l2dWindPct, 0, 300); l2dImpactPct = clamp(l2dImpactPct, 0, 300); l2dVoicePct = clamp(l2dVoicePct, 0, 300);

@@ -37,23 +37,18 @@ public final class Style {
     static int a(int rgb, float alpha255) { return Draw.argb(rgb, Math.max(0, Math.min(255, Math.round(alpha255)))); }
 
     // ---------- background ----------
-    public static void background(GuiGraphics g, WheelConfig c, int w, int h, float open, float cx, float cy, float R) {
+    /** fullscreen dim, grid and scanlines. Stays flat so the edges of the screen stay covered. */
+    public static void veil(GuiGraphics g, WheelConfig c, int w, int h, float open) {
         int ac = accent(c);
         switch (design(c)) {
-            case "neon" -> {
-                g.fillGradient(0, 0, w, h, fade(0xA0020409, open), fade(0xD0000000, open));
-                for (int k = 0; k < 4; k++) Draw.sector(g, cx, cy, R * (1.04f + k * 0.05f), R * (1.09f + k * 0.05f), 0, Math.PI * 2, a(ac, 22 * (4 - k) / 4f * open));
-            }
+            case "neon" -> g.fillGradient(0, 0, w, h, fade(0xA0020409, open), fade(0xD0000000, open));
             case "minimal" -> g.fill(0, 0, w, h, fade(0x70000000, open));
             case "terminal" -> {
                 g.fill(0, 0, w, h, fade(0xC8080000, open));
                 Draw.grid(g, 0, 0, w, h, 12, 1, a(ac, 50 * open));
                 Draw.scanlines(g, w, h, 3, fade(0x22000000, open));
             }
-            case "glass" -> {
-                g.fillGradient(0, 0, w, h, fade(0x60101820, open), fade(0x90101820, open));
-                for (int k = 0; k < 5; k++) Draw.sector(g, cx, cy, 0, R * (1.06f + k * 0.07f), 0, Math.PI * 2, a(0xFFFFFF, 7 * open));
-            }
+            case "glass" -> g.fillGradient(0, 0, w, h, fade(0x60101820, open), fade(0x90101820, open));
             case "petals" -> g.fillGradient(0, 0, w, h, fade(0x90180820, open), fade(0xB0050A12, open));
             case "hex" -> {
                 g.fill(0, 0, w, h, fade(0xB8000000, open));
@@ -61,6 +56,25 @@ public final class Style {
             }
             default -> g.fillGradient(0, 0, w, h, fade(0x90050A12, open), fade(0xB0050A12, open));
         }
+    }
+
+    /** rings that belong to the wheel itself, so they lean with it */
+    public static void halo(GuiGraphics g, WheelConfig c, float open, float cx, float cy, float R) {
+        int ac = accent(c);
+        switch (design(c)) {
+            case "neon" -> {
+                for (int k = 0; k < 4; k++) Draw.sector(g, cx, cy, R * (1.04f + k * 0.05f), R * (1.09f + k * 0.05f), 0, Math.PI * 2, a(ac, 22 * (4 - k) / 4f * open));
+            }
+            case "glass" -> {
+                for (int k = 0; k < 5; k++) Draw.sector(g, cx, cy, 0, R * (1.06f + k * 0.07f), 0, Math.PI * 2, a(0xFFFFFF, 7 * open));
+            }
+            default -> {}
+        }
+    }
+
+    public static void background(GuiGraphics g, WheelConfig c, int w, int h, float open, float cx, float cy, float R) {
+        veil(g, c, w, h, open);
+        halo(g, c, open, cx, cy, R);
     }
 
     // ---------- one slot ----------

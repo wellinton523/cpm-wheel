@@ -215,7 +215,10 @@ public class WheelScreen extends Screen {
         float scale = 0.8f + 0.2f * open;
         if (transitionDir != 0 && trans < 1) scale *= transitionDir > 0 ? 0.85f + 0.15f * trans : 1.15f - 0.15f * trans;
         float R = R0 * scale, r0 = R * 0.38f;
-        Style.background(g, cfg, width, height, open, cx, cy, R);
+        Style.veil(g, cfg, width, height, open);
+        float[] um = new float[2];
+        HudMotion.local(mx, my, cx, cy, width, height, um); // cursor in the wheel's own pixels, so hits match the lean
+        float jx = um[0], jy = um[1];
         int accent = Style.accent(cfg);
         boolean ringOn = showRing();
         int m = ring.size();
@@ -225,11 +228,11 @@ public class WheelScreen extends Screen {
         double seg = Math.PI * 2 / n;
         if (hoverAmt.length != slots.size()) hoverAmt = new float[slots.size()];
 
-        double dx = mx - cx, dy = my - cy;
+        double dx = jx - cx, dy = jy - cy;
         hovered = -1; hoveredRing = -1;
         if (ringOn) for (int i = 0; i < m; i++) {
             double ra = i * Math.PI * 2 / m;
-            if (Math.hypot(mx - (cx + Math.sin(ra) * ringR), my - (cy - Math.cos(ra) * ringR)) <= ringIr + 1) hoveredRing = i;
+            if (Math.hypot(jx - (cx + Math.sin(ra) * ringR), jy - (cy - Math.cos(ra) * ringR)) <= ringIr + 1) hoveredRing = i;
         }
         if (hoveredRing < 0 && dx * dx + dy * dy > (ringOn ? r0 * r0 : r0 * r0 * 0.6)) {
             double ang = Math.atan2(dx, -dy);
@@ -242,6 +245,10 @@ public class WheelScreen extends Screen {
         lastHovered = hoverId;
         if (hovered < 0 || hovered >= slots.size() || !"frames".equals(slots.get(hovered).effectiveMode())) hoveredFrame = -1;
 
+        WheelConfig.Slot hs = null, cs = null;
+        HudMotion.begin(g, cx, cy, width, height);
+        try {
+        Style.halo(g, cfg, open, cx, cy, R);
         for (int i = 0; i < slots.size(); i++) {
             WheelConfig.Slot s = slots.get(i);
             boolean hv = i == hovered;
@@ -257,10 +264,10 @@ public class WheelScreen extends Screen {
                 int nf = s.frames.size(), curK = s.frameIndexOf(curVal(s));
                 double fs = (a1 - a0) / nf;
                 if (hv) { // which frame segment is under the mouse
-                    double md = Math.hypot(mx - cx, my - cy);
+                    double md = Math.hypot(jx - cx, jy - cy);
                     hoveredFrame = -1;
                     if (md >= ro + 1 && md <= ro + 16) {
-                        double ang = Math.atan2(mx - cx, -(my - cy));
+                        double ang = Math.atan2(jx - cx, -(jy - cy));
                         double rel = ang - a0;
                         while (rel < 0) rel += Math.PI * 2;
                         while (rel >= Math.PI * 2) rel -= Math.PI * 2;
@@ -311,8 +318,8 @@ public class WheelScreen extends Screen {
         }
 
         Style.center(g, cfg, cx, cy, r0 - 4, alpha);
-        WheelConfig.Slot hs = hovered >= 0 && hovered < slots.size() ? slots.get(hovered) : null;
-        WheelConfig.Slot cs = hoveredRing >= 0 && hoveredRing < m ? ring.get(hoveredRing) : hs; // what the center shows
+        hs = hovered >= 0 && hovered < slots.size() ? slots.get(hovered) : null;
+        cs = hoveredRing >= 0 && hoveredRing < m ? ring.get(hoveredRing) : hs; // what the center shows
         String center = cs != null && !cs.empty() ? cs.display() : filtered != null ? "\u2315 " + query : (path.isEmpty() ? cur().name : path.get(path.size() - 1).display());
         if (ringOn && alpha > 0.35f) for (int i = 0; i < m; i++) { // favorites + recents inner ring
             double ra = i * Math.PI * 2 / m;
@@ -330,7 +337,7 @@ public class WheelScreen extends Screen {
         boolean noText = cfg.centerIconOnly;
         int cis = Math.max(8, Math.round(Math.min(rc * 1.5f, 28 * cfg.centerIconSize / 100f)));
         if (cm.equals("player") && minecraft.player != null && alpha > 0.5f) {
-            renderPlayer(g, cx, cy, rc * k, mx, my);
+            renderPlayer(g, cx, cy, rc * k, (int) jx, (int) jy);
             if (cs != null && !cs.empty() && Icons.has(cs.iconKey())) { // small badge, real icons only (never a letter glyph)
                 int bs = Math.min(cis, (int) (r0 * 0.5f));
                 float bx = cx + r0 * 0.62f, by = cy - r0 * 0.62f;
@@ -375,6 +382,7 @@ public class WheelScreen extends Screen {
             g.drawCenteredString(font, txt, (int) cx, ty2, 0xFFFFFF);
             g.drawCenteredString(font, Component.translatable("presets".equals(hs.effectiveMode()) ? "cpmwheel.value.hint.presets" : "cpmwheel.value.hint.slider"), (int) cx, ty2 - 11, 0x7FA8B8);
         }
+        } finally { HudMotion.end(g); }
 
         // tabs + breadcrumb
         int tx = 8;
@@ -416,7 +424,9 @@ public class WheelScreen extends Screen {
         holdActive = false; // once the mouse is used, stop closing on key release
         float r0 = radius() * 0.38f;
         if (hoveredRing >= 0 && hoveredRing < ring.size() && showRing()) { if (btn == 0) playRing(ring.get(hoveredRing)); else { ring.get(hoveredRing).favorite = !ring.get(hoveredRing).favorite; cfg.save(); ring = cfg.ringSlots(); } return true; }
-        boolean inCenter = Math.hypot(mx - width / 2f, my - height / 2f) < r0 * 0.78f;
+        float[] um = new float[2];
+        HudMotion.local(mx, my, width / 2f, height / 2f, width, height, um);
+        boolean inCenter = Math.hypot(um[0] - width / 2f, um[1] - height / 2f) < r0 * 0.78f;
         if (inCenter) { if (!back() && btn == 0) onClose(); return true; }
         if (btn == 0 && hovered >= 0) { activate(); return true; }
         if (btn == 1) {
